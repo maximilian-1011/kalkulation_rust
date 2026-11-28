@@ -91,7 +91,7 @@ pub fn vollständigekalkulation(
 }
 
 pub fn vereinfacht(kalkulationszuschlag: f64, bezugspreis: f64) -> f64 {
-    let kalkulationsfaktor = 1.0 + (kalkulationszuschlag.round() / 100.0);
+    let kalkulationsfaktor = 1.0 + ((kalkulationszuschlag * 100.0).round() / 10000.0);
     let res = (bezugspreis * kalkulationsfaktor * 100.0).round() / 100.0;
     println!("Bruttoverkaufspreis: {res}");
     res
