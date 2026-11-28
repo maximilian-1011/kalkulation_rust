@@ -1,3 +1,5 @@
+use crate::kalkulation::angebotsvergleich;
+use crate::kalkulation::angebotsvergleich::Angebot;
 use crate::kalkulation::lagerkennzahlen;
 use crate::kalkulation::verkaufskalkulation;
 use std::{collections::HashMap, io, io::Write};
@@ -280,6 +282,14 @@ pub fn start_repl() {
                     *val.get("Rabatt").unwrap(),
                 );
             }
+            Command::AngebotsVergleich => {
+                println!("Angebot A:");
+                let a = get_angebot();
+                println!("\nAngebot B:");
+                let b = get_angebot();
+                println!();
+                angebotsvergleich::angebotsvergleich(a, b);
+            }
         }
     }
 }
@@ -309,6 +319,7 @@ enum Command {
     KalkulationsFaktor,
     KalkulationsZuschlag,
     DurchschnittlicherLagerbestandInEuro,
+    AngebotsVergleich,
 }
 
 struct CliCommand {
@@ -424,6 +435,14 @@ fn get_commands() -> HashMap<String, CliCommand> {
             command: Command::RückwärtsKalklation,
         },
     );
+    command_map.insert(
+        String::from("av"),
+        CliCommand {
+            name: String::from("av"),
+            description: String::from("Angebotsvergleich"),
+            command: Command::AngebotsVergleich,
+        },
+    );
     command_map
 }
 
@@ -506,4 +525,16 @@ fn get_bestände() -> Vec<f64> {
     }
 
     bestände
+}
+
+fn get_angebot() -> angebotsvergleich::Angebot {
+    let parms = vec!["Menge", "Listenpreis", "Rabatt", "Skonto", "Bezugskosten"];
+    let val = get_values(parms);
+    Angebot::new(
+        *val.get("Menge").unwrap_or(&1.0),
+        *val.get("Listenpreis").unwrap_or(&1.0),
+        *val.get("Rabatt").unwrap_or(&0.0),
+        *val.get("Skonto").unwrap_or(&0.0),
+        *val.get("Bezugskosten").unwrap_or(&0.0),
+    )
 }
