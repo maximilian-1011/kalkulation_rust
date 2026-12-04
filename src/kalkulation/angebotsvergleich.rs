@@ -35,28 +35,6 @@ impl Angebot {
     }
 }
 
-/*pub fn angebotsvergleich(angebote: Vec<Angebot>) -> Angebot {
-    let mut best: Angebot = Angebot::new(0.0, 0.0, 0.0, 0.0, 0.0);
-    let mut best_number = 1;
-    let mut count = 0;
-    for angebot in angebote {
-        println!("Angebot {}", count + 1);
-        let current = anbebotskalkulation(angebot);
-        println!();
-        if count == 0 {
-            best = current;
-        } else {
-            if best.einstandspreis > current.einstandspreis {
-                best = current;
-                best_number = count + 1;
-            }
-        }
-        count += 1;
-    }
-    println!("Angebot {} ist das Beste!", best_number);
-    best
-}*/
-
 pub fn angebotsvergleich(angebote: Vec<Angebot>) -> Angebot {
     let offers = angebote.into_iter().enumerate();
     let mut best = Angebot::empty();
