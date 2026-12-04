@@ -4,6 +4,7 @@ use crate::kalkulation::lagerkennzahlen;
 use crate::kalkulation::verkaufskalkulation;
 use std::{collections::HashMap, io, io::Write};
 
+// Enters REPL loop and handles commands
 pub fn start_repl() {
     println!("Welcome to the Rust CLI Calculation Helper!");
     let mut input = String::new();
@@ -26,7 +27,10 @@ pub fn start_repl() {
         let clean_input = clean_up_input(&input);
         let cmd = match command_map.get(&clean_input) {
             Some(c) => c,
-            None => continue,
+            None => {
+                println!("Unknown command type 'help' for a list of available commands");
+                continue;
+            }
         };
         match cmd.command {
             Command::Exit => {
@@ -36,24 +40,10 @@ pub fn start_repl() {
             }
             Command::Help => call_help(),
             Command::Umschlagshäufigkeit => {
-                let parms: Vec<&str> = vec!["Umsatz", "Durchschnittliche Lagerbestand"];
-                let val = get_values(parms);
-                let res = lagerkennzahlen::umschlagshäufigkeit(
-                    match val.get("Umsatz") {
-                        Some(val) => *val,
-                        None => {
-                            println!("Fehler beim lesen des Umsatzes");
-                            continue;
-                        }
-                    },
-                    match val.get("Durchschnittliche Lagerbestand") {
-                        Some(val) => *val,
-                        None => {
-                            println!("Fehler beim lesen des Durchschnittlichen Lagerbestandes");
-                            continue;
-                        }
-                    },
-                );
+                let umsatz = get_value("Umsatz");
+                let durchschnittlicher_lagerbestand = get_value("Durchschnittlicher Lagerbestand");
+                let res =
+                    lagerkennzahlen::umschlagshäufigkeit(umsatz, durchschnittlicher_lagerbestand);
                 println!("\nDas Ergebnis ist: {res}\n");
                 continue;
             }
@@ -64,231 +54,86 @@ pub fn start_repl() {
                 continue;
             }
             Command::AvarageStoreTime => {
-                let parms: Vec<&str> = vec!["Umschlagshäufigkeit"];
-                let val = get_values(parms);
-                let res = lagerkennzahlen::durchschnittliche_lagerdauer(
-                    match val.get("Umschlagshäufigkeit") {
-                        Some(val) => *val,
-                        None => {
-                            println!("Ein Unerwarteter Fehler ist aufgetreten.");
-                            continue;
-                        }
-                    },
-                );
+                let umschlagshäufigkeit = get_value("Umschlagshäufigkeit");
+                let res = lagerkennzahlen::durchschnittliche_lagerdauer(umschlagshäufigkeit);
                 println!("\nDas Ergebnis ist: {res}\n");
                 continue;
             }
             Command::BruttoVerkaufsPreis => {
-                let parms: Vec<&str> = vec![
-                    "Listenrpreis",
-                    "Rabatt in %",
-                    "Skonto in %",
-                    "Bezugskosten",
-                    "Handlunskosten in %",
-                    "Gewinn in %",
-                    "Umsatzsteuer in %",
-                ];
-                let val = get_values(parms);
+                let listenpreis = get_value("Listenpreis");
+                let rabatt = get_value("Rabatt in %");
+                let skonto = get_value("Skonto in %");
+                let bezugskosten = get_value("Bezugskosten");
+                let handlungskosten = get_value("Handlunskosten in %");
+                let gewinn = get_value("Gewinn in %");
+                let umsatzsteuer = get_value("Umsatzsteuer in %");
                 verkaufskalkulation::vollständigekalkulation(
-                    match val.get("Listenrpreis") {
-                        Some(val) => *val,
-                        None => {
-                            println!("Ein Unerwarteter Fehler ist aufgetreten.");
-                            continue;
-                        }
-                    },
-                    match val.get("Rabatt in %") {
-                        Some(val) => *val,
-                        None => {
-                            println!("Ein Unerwarteter Fehler ist aufgetreten.");
-                            continue;
-                        }
-                    },
-                    match val.get("Skonto in %") {
-                        Some(val) => *val,
-                        None => {
-                            println!("Ein Unerwarteter Fehler ist aufgetreten.");
-                            continue;
-                        }
-                    },
-                    match val.get("Bezugskosten") {
-                        Some(val) => *val,
-                        None => {
-                            println!("Ein Unerwarteter Fehler ist aufgetreten.");
-                            continue;
-                        }
-                    },
-                    match val.get("Handlunskosten in %") {
-                        Some(val) => *val,
-                        None => {
-                            println!("Ein Unerwarteter Fehler ist aufgetreten.");
-                            continue;
-                        }
-                    },
-                    match val.get("Gewinn in %") {
-                        Some(val) => *val,
-                        None => {
-                            println!("Ein Unerwarteter Fehler ist aufgetreten.");
-                            continue;
-                        }
-                    },
-                    match val.get("Umsatzsteuer in %") {
-                        Some(val) => *val,
-                        None => {
-                            println!("Ein Unerwarteter Fehler ist aufgetreten.");
-                            continue;
-                        }
-                    },
+                    listenpreis,
+                    rabatt,
+                    skonto,
+                    bezugskosten,
+                    handlungskosten,
+                    gewinn,
+                    umsatzsteuer,
                 );
                 continue;
             }
             Command::LagerZinsSatz => {
-                let parms: Vec<&str> = vec!["Jahreszinssatz", "Durchschnittliche Lagerdauer"];
-                let val = get_values(parms);
-                lagerkennzahlen::lagerzinssatz(
-                    match val.get("Jahreszinssatz") {
-                        Some(val) => *val,
-                        None => {
-                            println!("Ein Unerwarteter Fehler ist aufgetreten");
-                            continue;
-                        }
-                    },
-                    match val.get("Durchschnittliche Lagerdauer") {
-                        Some(val) => *val,
-                        None => {
-                            println!("Ein Unerwarteter Fehler ist aufgetreten");
-                            continue;
-                        }
-                    },
-                );
+                let jahreszinssatz = get_value("Jahreszinssatz in %");
+                let durchschnittliche_lagerdauer = get_value("Durchschnittliche Lagerdauer");
+                lagerkennzahlen::lagerzinssatz(jahreszinssatz, durchschnittliche_lagerdauer);
                 continue;
             }
             Command::LagerZins => {
-                let parms: Vec<&str> = vec!["Lagerzinssatz", "Durchschnittlicher Lagerbestand"];
-                let val = get_values(parms);
-                lagerkennzahlen::lagerzins(
-                    match val.get("Lagerzinssatz") {
-                        Some(val) => *val,
-                        None => {
-                            println!("Ein Unerwarteter Fehler ist aufgetreten");
-                            continue;
-                        }
-                    },
-                    match val.get("Durchschnittlicher Lagerbestand") {
-                        Some(val) => *val,
-                        None => {
-                            println!("Ein Unerwarteter Fehler ist aufgetreten");
-                            continue;
-                        }
-                    },
-                );
+                let lagerzinssatz = get_value("Lagerzinssatz");
+                let durchschnittlicher_lagerbestand = get_value("Durchschnittlicher Lagerbestand");
+                lagerkennzahlen::lagerzins(lagerzinssatz, durchschnittlicher_lagerbestand);
                 continue;
             }
             Command::VerküztesVerfahren => {
-                let parms: Vec<&str> = vec!["Kalkulationszuschlag in %", "Bezugspreis"];
-                let val = get_values(parms);
-                verkaufskalkulation::vereinfacht(
-                    match val.get("Kalkulationszuschlag in %") {
-                        Some(val) => *val,
-                        None => {
-                            println!("Ein Unerwarteter Fehler ist aufgetreten");
-                            continue;
-                        }
-                    },
-                    match val.get("Bezugspreis") {
-                        Some(val) => *val,
-                        None => {
-                            println!("Ein Unerwarteter Fehler ist aufgetreten");
-                            continue;
-                        }
-                    },
-                );
+                let kalkulationszuschlag = get_value("Kalkulationszuschlag in %");
+                let bezugspreis = get_value("Bezugspreis");
+                verkaufskalkulation::vereinfacht(kalkulationszuschlag, bezugspreis);
                 continue;
             }
             Command::KalkulationsFaktor => {
-                let parms: Vec<&str> = vec!["Bezugspreis", "Bruttoverkaufspreis"];
-                let val = get_values(parms);
-                verkaufskalkulation::kalkulationsfaktor(
-                    match val.get("Bezugspreis") {
-                        Some(val) => *val,
-                        None => {
-                            println!("Ein Unerwarteter Fehler ist aufgetreten");
-                            continue;
-                        }
-                    },
-                    match val.get("Bruttoverkaufspreis") {
-                        Some(val) => *val,
-                        None => {
-                            println!("Ein Unerwarteter Fehler ist aufgetreten");
-                            continue;
-                        }
-                    },
-                );
+                let bezugspreis = get_value("Bezugspreis");
+                let bruttoverkaufspreis = get_value("Bruttoverkaufspreis");
+                verkaufskalkulation::kalkulationsfaktor(bezugspreis, bruttoverkaufspreis);
                 continue;
             }
             Command::DurchschnittlicherLagerbestandInEuro => {
-                let parms: Vec<&str> = vec!["Bezugspreis in €"];
                 let bestände: Vec<f64> = get_bestände();
-                let preis = get_values(parms);
-                lagerkennzahlen::durchschnittlicher_lagerbestand_in_euro(
-                    bestände,
-                    match preis.get("Bezugspreis in €") {
-                        Some(val) => *val,
-                        None => {
-                            println!("Es konnte kein Bezugspreis ermittelt werden");
-                            continue;
-                        }
-                    },
-                );
+                let bezugspreis = get_value("Bezugspreis in €");
+                lagerkennzahlen::durchschnittlicher_lagerbestand_in_euro(bestände, bezugspreis);
             }
             Command::KalkulationsZuschlag => {
-                let parms: Vec<&str> = vec!["Bezugspreis", "Bruttoverkaufspreis"];
-                let val = get_values(parms);
-                verkaufskalkulation::kalkulationszuschlag(
-                    match val.get("Bezugspreis") {
-                        Some(x) => *x,
-                        None => {
-                            println!("Something went wrong!");
-                            continue;
-                        }
-                    },
-                    match val.get("Bruttoverkaufspreis") {
-                        Some(x) => *x,
-                        None => {
-                            println!("Something went wrong!");
-                            continue;
-                        }
-                    },
-                );
+                let bezugspreis = get_value("Bezugspreis");
+                let bruttoverkaufspreis = get_value("Bruttoverkaufspreis");
+                verkaufskalkulation::kalkulationszuschlag(bezugspreis, bruttoverkaufspreis);
             }
             Command::RückwärtsKalklation => {
-                let parms: Vec<&str> = vec![
-                    "Bruttoverkaufspreis",
-                    "Umsatzsteuer",
-                    "Gewinn",
-                    "Handlunskosten",
-                    "Bezugskosten",
-                    "Skonto",
-                    "Rabatt",
-                ];
-                let val = get_values(parms);
+                let bruttoverkaufspreis = get_value("Bruttoverkaufspreis");
+                let umsatzsteuer = get_value("Umsatzsteuer in %");
+                let gewinnzuschlag = get_value("Gewinn in %");
+                let handlungskosten = get_value("Handlungskosten in %");
+                let bezugskosten = get_value("Bezugskosten in €");
+                let skonto = get_value("Skonto in %");
+                let rabatt = get_value("Rabatt in %");
                 verkaufskalkulation::rückwärtskalkulation(
-                    *val.get("Bruttoverkaufspreis").unwrap(),
-                    *val.get("Umsatzsteuer").unwrap(),
-                    *val.get("Gewinn").unwrap(),
-                    *val.get("Handlunskosten").unwrap(),
-                    *val.get("Bezugskosten").unwrap(),
-                    *val.get("Skonto").unwrap(),
-                    *val.get("Rabatt").unwrap(),
+                    bruttoverkaufspreis,
+                    umsatzsteuer,
+                    gewinnzuschlag,
+                    handlungskosten,
+                    bezugskosten,
+                    skonto,
+                    rabatt,
                 );
             }
             Command::AngebotsVergleich => {
-                println!("Angebot A:");
-                let a = get_angebot();
-                println!("\nAngebot B:");
-                let b = get_angebot();
-                println!();
-                angebotsvergleich::angebotsvergleich(a, b);
+                let number = get_value("Anzahl der Angebote");
+                let angebote = get_angebote(number as i32);
+                angebotsvergleich::angebotsvergleich(angebote);
             }
         }
     }
@@ -446,27 +291,24 @@ fn get_commands() -> HashMap<String, CliCommand> {
     command_map
 }
 
-fn get_values(parms: Vec<&str>) -> HashMap<String, f64> {
-    let mut output = HashMap::new();
+fn get_value(parms: &str) -> f64 {
     let mut input = String::new();
-    for s in parms {
-        print!("{s}: ");
-        match io::stdout().flush() {
-            Ok(_) => (),
-            Err(e) => {
-                println!("{e}");
-            }
-        };
-        input.clear();
-        match io::stdin().read_line(&mut input) {
-            Ok(_) => (),
-            Err(e) => {
-                println!("{e}");
-            }
-        };
-        let val: f64 = input.trim().parse().unwrap_or(0.0);
-        output.insert(String::from(s), val);
-    }
+    print!("{parms}: ");
+    match io::stdout().flush() {
+        Ok(_) => (),
+        Err(_) => {
+            println!("An error occured while reading user input");
+        }
+    };
+    input.clear();
+    match io::stdin().read_line(&mut input) {
+        Ok(_) => (),
+        Err(_) => {
+            println!("An error occured while reading user input");
+        }
+    };
+    let output: f64 = input.trim().parse().unwrap_or(0.0);
+
     output
 }
 
@@ -528,13 +370,21 @@ fn get_bestände() -> Vec<f64> {
 }
 
 fn get_angebot() -> angebotsvergleich::Angebot {
-    let parms = vec!["Menge", "Listenpreis", "Rabatt", "Skonto", "Bezugskosten"];
-    let val = get_values(parms);
-    Angebot::new(
-        *val.get("Menge").unwrap_or(&1.0),
-        *val.get("Listenpreis").unwrap_or(&1.0),
-        *val.get("Rabatt").unwrap_or(&0.0),
-        *val.get("Skonto").unwrap_or(&0.0),
-        *val.get("Bezugskosten").unwrap_or(&0.0),
-    )
+    let menge = get_value("Menge");
+    let listenpreis = get_value("Listenpreis");
+    let rabatt = get_value("Rabatt");
+    let skonto = get_value("Skonto");
+    let bezugskosten = get_value("Bezugskosten");
+    Angebot::new(menge, listenpreis, rabatt, skonto, bezugskosten)
+}
+
+fn get_angebote(number: i32) -> Vec<Angebot> {
+    let mut angebote: Vec<Angebot> = Vec::new();
+    for i in 0..number {
+        println!("Angebot {}:", i + 1);
+        let angebot = get_angebot();
+        angebote.push(angebot);
+        println!();
+    }
+    angebote
 }
