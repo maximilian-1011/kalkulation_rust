@@ -135,6 +135,27 @@ pub fn start_repl() {
                 let angebote = get_angebote(number as i32);
                 angebotsvergleich::angebotsvergleich(angebote);
             }
+            Command::KundenRabatt => {
+                let listenpreis = get_value("Listenpreis");
+                let rabatt = get_value("Rabatt in %");
+                let skonto = get_value("Skonto in %");
+                let bezugskosten = get_value("Bezugskosten");
+                let handlungskosten = get_value("Handlungskosten in %");
+                let gewinnzuschlag = get_value("Gewinnzuschlag in %");
+                let kundenskonto = get_value("Kundenskonto in %");
+                let kundenrabatt = get_value("Kundenrabatt in %");
+                let umsatzsteuer = get_value("Umsatzsteuer in %");
+                let einstandspreis =
+                    verkaufskalkulation::einstandspreis(listenpreis, rabatt, skonto, bezugskosten);
+                verkaufskalkulation::bruttoverkaufspreis_rabatt_skonto(
+                    einstandspreis,
+                    handlungskosten,
+                    gewinnzuschlag,
+                    kundenskonto,
+                    kundenrabatt,
+                    umsatzsteuer,
+                );
+            }
         }
     }
 }
@@ -165,6 +186,7 @@ enum Command {
     KalkulationsZuschlag,
     DurchschnittlicherLagerbestandInEuro,
     AngebotsVergleich,
+    KundenRabatt,
 }
 
 struct CliCommand {
@@ -286,6 +308,14 @@ fn get_commands() -> HashMap<String, CliCommand> {
             name: String::from("av"),
             description: String::from("Angebotsvergleich"),
             command: Command::AngebotsVergleich,
+        },
+    );
+    command_map.insert(
+        String::from("kr"),
+        CliCommand {
+            name: String::from("kr"),
+            description: String::from("Berechnet BVP mit Kundenskonto und Kundenrabatt"),
+            command: Command::KundenRabatt,
         },
     );
     command_map

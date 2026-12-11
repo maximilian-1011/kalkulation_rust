@@ -58,8 +58,10 @@ pub fn angebotsvergleich(angebote: Vec<Angebot>) -> Angebot {
 
 fn anbebotskalkulation(mut angebot: Angebot) -> Angebot {
     println!("Listenpreis: {}", angebot.listenpreis);
+    let listenpreis_gesamt = angebot.listenpreis * angebot.menge;
+    println!("Listenpreis (Gesamt): {listenpreis_gesamt}");
     let zieleinkaufspreis =
-        verkaufskalkulation::zieleinkaufspreis(angebot.listenpreis * angebot.menge, angebot.rabatt);
+        verkaufskalkulation::zieleinkaufspreis(listenpreis_gesamt, angebot.rabatt);
     let bareinkaufspreis = verkaufskalkulation::bareinkaufspreis(zieleinkaufspreis, angebot.skonto);
     let einstandspreis = bareinkaufspreis + angebot.bezugskosten;
     println!("Einstandspreis: {einstandspreis}");
