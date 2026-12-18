@@ -108,7 +108,7 @@ pub fn qualitativer_angebotsvergleich(critera: Vec<Critera>, values: Vec<Vec<i32
         println!();
     }
     println!(
-        "Das beste {}. Angebot mit einer Wertung von {best_val}",
+        "Das {}. Angebot ist das Beste, mit einer Wertung von {best_val} Punkten",
         best_index + 1
     );
     best_val
