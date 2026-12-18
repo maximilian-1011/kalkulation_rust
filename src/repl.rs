@@ -156,10 +156,18 @@ pub fn start_repl() {
                     umsatzsteuer,
                 );
             }
+            Command::QualitativerAngebotsVergelich => {
+                let number = get_value("Anzahl Kriterien") as i32;
+                let criteria = get_critera(number);
+                let number = get_value("Anzahl der Angebote") as i32;
+                let werte = get_angebot_criterea(number, &criteria);
+                angebotsvergleich::qualitativer_angebotsvergleich(criteria, werte);
+            }
         }
     }
 }
 
+// Retrieves list of available commands and prints them StdOut
 fn call_help() {
     let cmds = get_commands();
     for (_, val) in cmds {
@@ -167,6 +175,7 @@ fn call_help() {
     }
 }
 
+// Converts user input to lowercase and returns the result as a String
 pub fn clean_up_input(input: &str) -> String {
     input.to_ascii_lowercase().trim().to_string()
 }
@@ -187,6 +196,7 @@ enum Command {
     DurchschnittlicherLagerbestandInEuro,
     AngebotsVergleich,
     KundenRabatt,
+    QualitativerAngebotsVergelich,
 }
 
 struct CliCommand {
@@ -195,6 +205,7 @@ struct CliCommand {
     command: Command,
 }
 
+// Generates HashMap of available commands using the commands name as key
 fn get_commands() -> HashMap<String, CliCommand> {
     let mut command_map = HashMap::new();
 
@@ -318,10 +329,18 @@ fn get_commands() -> HashMap<String, CliCommand> {
             command: Command::KundenRabatt,
         },
     );
+    command_map.insert(
+        String::from("qav"),
+        CliCommand {
+            name: String::from("qav"),
+            description: String::from("Qualitativer Angebotsvergleich"),
+            command: Command::QualitativerAngebotsVergelich,
+        },
+    );
     command_map
 }
 
-fn get_value(parms: &str) -> f64 {
+fn get_name(parms: &str) -> String {
     let mut input = String::new();
     print!("{parms}: ");
     match io::stdout().flush() {
@@ -337,11 +356,17 @@ fn get_value(parms: &str) -> f64 {
             println!("An error occured while reading user input");
         }
     };
-    let output: f64 = input.trim().parse().unwrap_or(0.0);
 
-    output
+    input.trim().to_owned()
 }
 
+fn get_value(parms: &str) -> f64 {
+    let val = get_name(parms);
+    val.trim().parse().unwrap_or(0.0)
+}
+
+// Gets user input on the number of inputs and reads corresponding number of inputs.
+// Parses inputs as f64 and collects them into a Vec<f64>
 fn get_bestände() -> Vec<f64> {
     let mut input = String::new();
     let mut bestände: Vec<f64> = Vec::new();
@@ -399,6 +424,7 @@ fn get_bestände() -> Vec<f64> {
     bestände
 }
 
+// Gets user input for all entries of of Angebot and returns a new Angebot
 fn get_angebot() -> angebotsvergleich::Angebot {
     let menge = get_value("Menge");
     let listenpreis = get_value("Listenpreis");
@@ -408,6 +434,8 @@ fn get_angebot() -> angebotsvergleich::Angebot {
     Angebot::new(menge, listenpreis, rabatt, skonto, bezugskosten)
 }
 
+// Gets user input on the number of Angebot and collects the corresponding number of get_angebot in
+// a Vec<Angebot
 fn get_angebote(number: i32) -> Vec<Angebot> {
     let mut angebote: Vec<Angebot> = Vec::new();
     for i in 0..number {
@@ -417,4 +445,31 @@ fn get_angebote(number: i32) -> Vec<Angebot> {
         println!();
     }
     angebote
+}
+
+fn get_critera(number: i32) -> Vec<angebotsvergleich::Critera> {
+    let mut critera_vec: Vec<angebotsvergleich::Critera> = Vec::new();
+    for i in 0..number {
+        println!("{} Kriterium:", i + 1);
+        let name = get_name("Name");
+        let weight = get_value("Gewichtung") as i32;
+        critera_vec.push(angebotsvergleich::Critera { name, weight });
+        println!();
+    }
+    critera_vec
+}
+
+fn get_angebot_criterea(number: i32, criteria: &Vec<angebotsvergleich::Critera>) -> Vec<Vec<i32>> {
+    let mut res: Vec<Vec<i32>> = Vec::new();
+    for i in 0..number {
+        println!("Angebot {}:", i + 1);
+        let mut angebot: Vec<i32> = Vec::new();
+        for c in criteria {
+            let val = get_value(&c.name) as i32;
+            angebot.push(val);
+        }
+        res.push(angebot);
+        println!();
+    }
+    res
 }

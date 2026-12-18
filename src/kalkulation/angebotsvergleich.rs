@@ -35,6 +35,9 @@ impl Angebot {
     }
 }
 
+// Takes a Vec<Angebot> and iterates over the entries.
+// Calls anbebotskalkulation to complete the Angebot.
+// Compares resulting Angebote keeping track of the Angebot with the lowest stückpreis and its index
 pub fn angebotsvergleich(angebote: Vec<Angebot>) -> Angebot {
     let offers = angebote.into_iter().enumerate();
     let mut best = Angebot::empty();
@@ -56,6 +59,8 @@ pub fn angebotsvergleich(angebote: Vec<Angebot>) -> Angebot {
     best
 }
 
+// Takes an Angebot as input and runs a complete Bruttoverkaufspreiskalkulation on it filling in the
+// missing parts of the Angebot and returning the resulting Angebot
 fn anbebotskalkulation(mut angebot: Angebot) -> Angebot {
     println!("Listenpreis: {}", angebot.listenpreis);
     let listenpreis_gesamt = angebot.listenpreis * angebot.menge;
@@ -69,4 +74,38 @@ fn anbebotskalkulation(mut angebot: Angebot) -> Angebot {
     angebot.stückpreis = ((einstandspreis / angebot.menge) * 100.0).round() / 100.0;
     println!("Stückpreis: {}", angebot.stückpreis);
     angebot
+}
+
+#[derive(Clone)]
+pub struct Critera {
+    pub name: String,
+    pub weight: i32,
+}
+
+fn qualitative_angebots_kalkulation(critera: &[Critera], values: Vec<i32>) -> i32 {
+    critera
+        .iter()
+        .zip(values.iter())
+        .map(|(cr, val)| cr.weight * val)
+        .sum()
+}
+
+pub fn qualitativer_angebotsvergleich(critera: Vec<Critera>, values: Vec<Vec<i32>>) -> i32 {
+    let values_con_index = values.into_iter().enumerate();
+    let mut best_val = 0;
+    let mut best_index = 0;
+    for (index, value) in values_con_index {
+        let val = qualitative_angebots_kalkulation(&critera, value);
+        if val > best_val {
+            best_val = val;
+            best_index = index;
+        }
+        println!("Angebot {}: {val} Punkte", index + 1);
+    }
+    println!();
+    println!(
+        "{} ist das beste Angebot mit einer Wertung von {best_val}",
+        best_index + 1
+    );
+    best_val
 }
