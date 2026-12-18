@@ -86,7 +86,11 @@ fn qualitative_angebots_kalkulation(critera: &[Critera], values: Vec<i32>) -> i3
     critera
         .iter()
         .zip(values.iter())
-        .map(|(cr, val)| cr.weight * val)
+        .map(|(cr, val)| {
+            let res = cr.weight * val;
+            println!("{}: {res} Punkte", cr.name);
+            res
+        })
         .sum()
 }
 
@@ -95,16 +99,17 @@ pub fn qualitativer_angebotsvergleich(critera: Vec<Critera>, values: Vec<Vec<i32
     let mut best_val = 0;
     let mut best_index = 0;
     for (index, value) in values_con_index {
+        println!("{}. Angebot", index + 1);
         let val = qualitative_angebots_kalkulation(&critera, value);
         if val > best_val {
             best_val = val;
             best_index = index;
         }
-        println!("Angebot {}: {val} Punkte", index + 1);
+        println!("Summe: {val} Punkte");
+        println!();
     }
-    println!();
     println!(
-        "{} ist das beste Angebot mit einer Wertung von {best_val}",
+        "Das beste {}. Angebot mit einer Wertung von {best_val}",
         best_index + 1
     );
     best_val
