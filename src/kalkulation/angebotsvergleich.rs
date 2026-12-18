@@ -76,7 +76,6 @@ fn anbebotskalkulation(mut angebot: Angebot) -> Angebot {
     angebot
 }
 
-#[derive(Clone)]
 pub struct Critera {
     pub name: String,
     pub weight: i32,
